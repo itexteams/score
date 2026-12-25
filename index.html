@@ -109,7 +109,6 @@
                   <h3 className="text-base font-semibold mb-6 text-gray-800">Điểm trung bình theo môn học</h3>
                   <div className="h-80 w-full">
                     <ResponsiveContainer width="100%" height="100%">
-                      {/* Đã thêm margin top để không bị cắt Label */}
                       <BarChart data={stats.subjectAverages} margin={{ top: 25, right: 10, left: -20, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
                         <XAxis dataKey="subject" axisLine={false} tickLine={false} style={{fontSize: '11px'}} />
@@ -205,7 +204,6 @@
                             <YAxis axisLine={false} tickLine={false} />
                             <RechartsTooltip cursor={{fill: '#F3F4F6'}} />
                             <Bar dataKey="count" name="Số học sinh" fill="#8B5CF6" radius={[4, 4, 0, 0]}>
-                              {/* Label số liệu */}
                               <LabelList dataKey="count" position="top" fill="#6B7280" fontSize={11} fontWeight={600} />
                             </Bar>
                           </BarChart>
@@ -248,7 +246,7 @@
         };
 
         // ==========================================
-        // 3. CLASS ANALYSIS VIEW (ĐÃ CẬP NHẬT YÊU CẦU MỚI)
+        // 3. CLASS ANALYSIS VIEW
         // ==========================================
         const ClassAnalysisView = ({ data }) => {
           const classes = useMemo(() => [...new Set(data.map(d => d.Class || d['Lớp']).filter(c => c))], [data]);
@@ -258,7 +256,6 @@
             if (!selectedClass) return null;
             const studentsInClass = data.filter(d => (d.Class || d['Lớp']) === selectedClass);
             
-            // 1. Tính ĐTB của tất cả học sinh trong lớp
             const studentsWithAvg = studentsInClass.map(st => {
                 let total = 0;
                 let count = 0;
@@ -274,12 +271,10 @@
                 };
             });
 
-            // 2. Lấy Top 5 ĐTB chung cao nhất & thấp nhất
             const validStudentsWithAvg = studentsWithAvg.filter(s => s.avgScore > 0).sort((a, b) => b.avgScore - a.avgScore);
             const topOverall = validStudentsWithAvg.slice(0, 5);
-            const bottomOverall = validStudentsWithAvg.slice(-5).reverse(); // Đảo ngược để người thấp điểm nhất lên đầu
+            const bottomOverall = validStudentsWithAvg.slice(-5).reverse();
 
-            // 3. Phân tích Top 5 chi tiết từng môn học
             const subjectStats = SUBJECTS.map(sub => {
               const validStudents = studentsInClass.filter(d => d[sub] != null && d[sub] !== '');
               if(validStudents.length === 0) return null;
@@ -287,11 +282,10 @@
               const scores = validStudents.map(d => Number(d[sub]));
               const avg = (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(2);
               
-              // Sắp xếp điểm giảm dần để lấy top 5 cao nhất / thấp nhất
               const sortedBySubject = [...validStudents].sort((a, b) => Number(b[sub]) - Number(a[sub]));
               
               const topStudents = sortedBySubject.slice(0, 5);
-              const bottomStudents = sortedBySubject.slice(-5).reverse(); // Lấy 5 em thấp nhất, xếp thấp nhất lên đầu
+              const bottomStudents = sortedBySubject.slice(-5).reverse();
 
               return {
                 subject: sub,
@@ -328,7 +322,6 @@
                           <YAxis domain={[0, 10]} axisLine={false} tickLine={false} />
                           <RechartsTooltip cursor={{fill: '#F3F4F6'}} />
                           <Bar dataKey="avg" name="Điểm TB Lớp" fill="#8B5CF6" radius={[4, 4, 0, 0]} barSize={40}>
-                             {/* Label số liệu */}
                              <LabelList dataKey="avg" position="top" fill="#6B7280" fontSize={11} fontWeight={600} />
                           </Bar>
                         </BarChart>
@@ -336,7 +329,6 @@
                     </div>
                   </div>
 
-                  {/* THỐNG KÊ ĐIỂM TRUNG BÌNH CHUNG CAO / THẤP NHẤT */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
                       <div className="p-4 border-b border-gray-100 bg-green-50/70">
@@ -377,7 +369,6 @@
                     </div>
                   </div>
 
-                  {/* THỐNG KÊ CHI TIẾT TỪNG MÔN */}
                   <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                     <div className="p-4 border-b border-gray-100 bg-blue-50/50">
                       <h3 className="font-semibold text-blue-800">Top 5 Cao nhất / Thấp nhất theo từng môn học</h3>
@@ -397,7 +388,6 @@
                               <td className="px-4 py-3 font-bold text-gray-900 border-r border-gray-100 align-top">
                                 {sub.subject}
                               </td>
-                              {/* Cột hiển thị Top 5 cao nhất */}
                               <td className="px-4 py-3 align-top">
                                 <ul className="text-xs space-y-2">
                                   {sub.topStudents.map((s, i) => (
@@ -408,7 +398,6 @@
                                   ))}
                                 </ul>
                               </td>
-                              {/* Cột hiển thị Top 5 thấp nhất */}
                               <td className="px-4 py-3 align-top border-l border-gray-100">
                                 <ul className="text-xs space-y-2">
                                   {sub.bottomStudents.map((s, i) => (
@@ -441,11 +430,9 @@
           const compData = useMemo(() => {
             if (!selectedSubject) return null;
 
-            // 1. Tính ĐTB Toàn Trường môn đã chọn
             const schoolScores = data.filter(d => d[selectedSubject] != null && d[selectedSubject] !== '').map(d => Number(d[selectedSubject]));
             const schoolAvg = schoolScores.length > 0 ? parseFloat((schoolScores.reduce((a, b) => a + b, 0) / schoolScores.length).toFixed(2)) : 0;
 
-            // 2. Tính ĐTB Từng Lớp môn đã chọn
             const classGroups = {};
             data.forEach(d => {
               const className = d.Class || d['Lớp'];
@@ -483,7 +470,6 @@
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Biểu đồ so sánh kèm đường chuẩn chuẩn trung bình trường */}
                 <div className="lg:col-span-2 bg-white rounded-xl shadow-sm p-6 border border-gray-100 flex flex-col justify-between">
                   <h3 className="text-base font-semibold mb-6 text-gray-800">Biểu đồ ĐTB môn {selectedSubject} giữa các lớp (Đường đỏ là chuẩn Toàn trường)</h3>
                   <div className="h-80 w-full">
@@ -494,18 +480,14 @@
                         <YAxis domain={[0, 10]} axisLine={false} tickLine={false} />
                         <RechartsTooltip cursor={{fill: '#F3F4F6'}} contentStyle={{borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)'}} />
                         <Bar dataKey="avg" name="ĐTB Lớp" fill="#3B82F6" radius={[4, 4, 0, 0]} barSize={35}>
-                          {/* Label số liệu */}
                           <LabelList dataKey="avg" position="top" fill="#6B7280" fontSize={11} fontWeight={600} />
                         </Bar>
-                        
-                        {/* Đường kẻ ngang biểu thị Trung bình toàn trường */}
                         <ReferenceLine y={compData.schoolAvg} stroke="#EF4444" strokeWidth={2} strokeDasharray="4 4" label={{ value: `ĐTB Trường: ${compData.schoolAvg}`, position: 'top', fill: '#EF4444', fontSize: 11, fontWeight: 'bold' }} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
 
-                {/* Bảng dữ liệu chênh lệch chi tiết */}
                 <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
                   <div className="p-4 border-b border-gray-100 bg-gray-50/50">
                     <h3 className="font-semibold text-gray-800">Bảng đối chiếu chênh lệch</h3>
@@ -775,7 +757,9 @@
             setLoading(true);
             setError(null);
             try {
-              const response = await fetch('./data.xlsx');
+              const response = await fetch(`./data.xlsx?t=${Date.now()}`, {
+                cache: 'no-store'
+              });
               if (!response.ok) {
                 throw new Error("Không tìm thấy file data.xlsx trong cùng thư mục.");
               }
